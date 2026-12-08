@@ -57,7 +57,7 @@
                                 '350ml' => 'bottle-350ml.png',
                                 '600ml' => 'bottle-600ml.png',
                                 '1500ml' => 'bottle-1500ml.png',
-                                default => '20l-old.png'
+                                '20L' => '20l-old.png'
                             };
                         @endphp
 

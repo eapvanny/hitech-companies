@@ -17,6 +17,7 @@ class Our_water extends Model
         'title_kh',
         'description',
         'description_kh',
+        'img',
         'active_status',
     ];
     public function scopeActive($query)

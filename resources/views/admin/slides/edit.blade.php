@@ -54,11 +54,11 @@
                                         <div class="ui placeholder segment">
                                             <div class="ui icon header">
                                               <i class="image outline icon d-none" id="icon"></i>
-                                              <img src="{{ asset($slide->img) }}" id="pre_img" alt="pre_img" class="d-block mx-auto" style="width: 40%">
+                                              <img src="{{ asset('storage/' . $slide->img) }}" id="pre_img" alt="pre_img" class="d-block mx-auto" style="width: 40%">
                                                 Upload image for thumbnail.
                                             </div>
                                             <label for="img" class="ui primary button text-white">Browse to image</label>
-                                            <small class="text-center ui text-danger mt-1">Image support for PNG only.</small>
+                                            {{-- <small class="text-center ui text-danger mt-1">Image support for PNG only.</small> --}}
                                         </div>
                                         <input type="file" id="img" name="img" class="w-50 d-none" accept=".png">
                                         @csrf

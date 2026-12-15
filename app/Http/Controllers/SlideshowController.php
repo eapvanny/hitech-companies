@@ -27,7 +27,9 @@ class SlideshowController extends Controller
 
 
         if($r->hasFile('img')){
-            $data['img'] = $r->file('img')->store('/uploads/images/slides', 'custom');
+            $uploadPath = 'uploads/slides'; // storage/app/public/uploads
+            $data = [];
+            $data['img'] = $r->file('img')->store($uploadPath, 'public');
         }
 
         $data['title_kh'] = $r->get('title_kh');
@@ -91,26 +93,34 @@ class SlideshowController extends Controller
 
     public function doEdit(Request $r, $id){
         $check = Slide::findOrFail($id);
-        $old_img = $check->get()->first();
+        $result = $check->get()->first();
 
         $validate = Validator::make($r->all(), [
             'img' => 'image',
             'title_kh' => 'required|string|max:300',
             'title_en' => 'required|string|max:300',
         ]);
-        if($r->hasFile('img')){
-            if(File::exists($old_img->img)) File::delete($old_img->img);
-            $data['img'] = $r->file('img')->store('/uploads/images/slides', 'custom');
-        }else{
-            $data['img'] = $old_img->img;
+        $old_img = $result->img;
+        $uploadPath = 'uploads/slides'; // storage/app/public/uploads
+        $data       = [];
+
+        // HANDLE IMAGE UPLOAD
+        // --------------------
+        if ($r->hasFile('img')) {
+
+            // Delete old image (if exists)
+            if ($old_img && File::exists(storage_path('app/public/' . $old_img))) {
+                File::delete(storage_path('app/public/' . $old_img));
+            }
+            // Store new image
+            $data['img'] = $r->file('img')->store($uploadPath, 'public');
+
+        } else {
+            $data['img'] = $old_img; // keep old
         }
 
         if($validate->fails()){
             return redirect()->back()->with('error', 'Fields are required.')->withInput();
-        }
-
-        if($r->hasFile('img')){
-            $data['img'] = $r->file('img')->store('/uploads/images/slides', 'custom');
         }
 
         $data['title_kh'] = $r->get('title_kh');

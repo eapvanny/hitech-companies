@@ -14,14 +14,19 @@
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('front-end/css/water.css') }}">
+    <style>
+        .water-section {
+            background-image: url('{{ asset('storage/' . $mainWater->img) }}');
+        }
+    </style>
 @endsection
 
 @section('content')
 
 <section class="water-section">
     <div class="text-content">
-        <h1>{{ __('lang.products') }}</h1>
-        <p>{{ __('lang.producttitle') }}</p>
+        <h1>{{ session('user_lang') === 'en' ? $mainWater->title_en : $mainWater->title_kh }}</h1>
+        <p>{{ session('user_lang') === 'en' ? $mainWater->des_en : $mainWater->des_kh }}</p>
     </div>
 </section>
 
@@ -51,7 +56,7 @@
 
                 @foreach ($waters as $w)
                     <div class="water-item">
-                        @php
+                        {{-- @php
                             $img = match($w->bottle) {
                                 '250ml' => '250ml.png',
                                 '350ml' => 'bottle-350ml.png',
@@ -59,10 +64,10 @@
                                 '1500ml' => 'bottle-1500ml.png',
                                 '20L' => '20l-old.png'
                             };
-                        @endphp
+                        @endphp --}}
 
                         <img 
-                            src="{{ asset('hitech-bottle/new-image/' . $img) }}" 
+                            src="{{ asset('storage/' . $w->img) }}" 
                             loading="lazy" 
                             decoding="async"
                             alt="HI-TECH {{ $w->bottle }} Water Bottle">

@@ -48,8 +48,17 @@
 
                 <div class="card-body">
                     <div class="chart-container px-2" style="min-height: auto">
-                        <form action="{{ route('ourcompany.doEdit') }}" method="post">
+                        <form action="{{ route('ourcompany.doEdit') }}" method="post" enctype="multipart/form-data">
                             @csrf
+                            <div class="ui placeholder segment">
+                                <div class="ui icon header">
+                                <i class="image outline icon d-none" id="icon"></i>
+                                <img src="{{ asset('storage/' . $about->img) }}" id="pre_img" alt="pre_img" class="d-block mx-auto" style="width: 40%">
+                                    Upload image for thumbnail.
+                                </div>
+                                <label for="img" class="ui primary button text-white">Browse to image</label>
+                            </div>
+                            <input type="file" id="img" name="img" class="w-50 d-none" accept=".png">
                             <div class="row align-items-center">
                                 <h3 class="card-title my-3">Descript in Khmer</h3>
                                 <textarea name="description_kh" id="description_kh">{!! $about->description_kh !!}</textarea>
@@ -160,6 +169,20 @@
             $('#social').dropdown();
             console.log($('.item.active.selected').val());
 
+            $('#img').on('change', function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#pre_img').removeClass('d-none');
+                        $('#pre_img').addClass('d-block');
+                        $('#icon').addClass('d-none');
+                        $('#pre_img').attr('src', e.target.result).show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
             $('#company_logo').on('change', function(event) {
                 const file = event.target.files[0];
                 if (file) {
@@ -170,17 +193,9 @@
                     reader.readAsDataURL(file);
                 }
             });
+            $('#about').addClass('active');
+            $('#aboutpage').addClass('collapse show');
+            $('.company').addClass('active');
         });
     </script>
-        <script>
-            $(document).ready(function(){
-                // $('#sidebar-menu li').remoeClass('active');
-                // $('#sidebar-menu li ul li').remoeClass('active collapse');
-    
-                $('#about').addClass('active');
-                $('#aboutpage').addClass('collapse show');
-                $('.company').addClass('active');
-    
-            });
-        </script>
 @endsection

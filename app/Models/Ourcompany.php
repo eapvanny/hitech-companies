@@ -14,6 +14,7 @@ class Ourcompany extends Model
         'id',
         'description_kh',
         'description_en',
+        'img',
         'active_status',
     ];
 

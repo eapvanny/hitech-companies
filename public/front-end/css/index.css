@@ -23,7 +23,7 @@
             align-items: center;
             justify-content: space-between;
             /* background: url("{{ asset('images/artwork_website1.jpeg') }}") center/cover no-repeat; */
-            background: url("../../images/artwork_website1.jpeg") center/cover no-repeat;
+            /* background: url("../../images/artwork_website1.jpeg") center/cover no-repeat; */
             overflow: hidden;
             padding: 0 8%;
         }

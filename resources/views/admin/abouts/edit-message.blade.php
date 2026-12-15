@@ -62,7 +62,7 @@
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <label for="img_founder" class="text-center p-2 label-image">
-                                                        <img src="{{ asset($message->img_founder) }}" id="pre_img_founder" alt="" class="m-auto">
+                                                        <img src="{{ asset('storage/' . $message->img_founder) }}" id="pre_img_founder" alt="" class="m-auto">
                                                         <div class="hover-bg">
                                                             <i class="fas fa-plus-circle fs-1"></i>
                                                         </div>
@@ -85,7 +85,7 @@
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <label for="img" class="text-center p-2 label-image">
-                                                        <img src="{{ asset($message->img) }}" id="pre_img" alt="" class="m-auto">
+                                                        <img src="{{ asset('storage/' . $message->img) }}" id="pre_img" alt="" class="m-auto">
                                                         <div class="hover-bg">
                                                             <i class="fas fa-plus-circle fs-1"></i>
                                                         </div>

@@ -47,14 +47,22 @@
 
                 <div class="card-body">
                     <div class="chart-container" style="min-height: auto">
-                        <form method="post" action="{{ route('water.doEdit', ['id'=> $social->id]) }}" autocomplete="off">
+                        <form method="post" action="{{ route('water.doEdit', ['id'=> $social->id]) }}" autocomplete="off" enctype="multipart/form-data">
                             <div class="container">
                                 <div class="row p-4">
                                     <div class="col-sm12 col-md-12 col-lg-12 col-xl-12">
                                         <div class="ui form">
                                             <div class="field">
                                                 @csrf
-        
+                                                <div class="ui placeholder segment">
+                                                    <div class="ui icon header">
+                                                    <i class="image outline icon d-none" id="icon"></i>
+                                                    <img src="{{ asset('storage/' . $social->img) }}" id="pre_img" alt="pre_img" class="d-block mx-auto" style="width: 40%">
+                                                        Upload image for thumbnail.
+                                                    </div>
+                                                    <label for="img" class="ui primary button text-white">Browse to image</label>
+                                                </div>
+                                                <input type="file" id="img" name="img" class="w-50 d-none" accept=".png">
                                                 <label for="bottle" class="fw-bold mt-2">Water bottle <span class="text-danger">*</span></label>
                                                 <select class="ui search dropdown" id="bottle" name="bottle">
                                                         {{-- <option ><i class="globe icon"></i> Facebook</option> --}}
@@ -140,32 +148,20 @@
 
     <script>
         $(document).ready(function () { 
-            $('#social').dropdown();
-            // var selectUpdateValue = $('.item.active.selected').val();
-            // console.log($('.item.active.selected').val());
-
-
-            $('#company_logo').on('change', function(event) {
+            $('#img').on('change', function(event) {
                 const file = event.target.files[0];
                 if (file) {
                     const reader = new FileReader();
                     reader.onload = function(e) {
+                        $('#pre_img').removeClass('d-none');
+                        $('#pre_img').addClass('d-block');
+                        $('#icon').addClass('d-none');
                         $('#pre_img').attr('src', e.target.result).show();
                     };
                     reader.readAsDataURL(file);
                 }
             });
-        });
-    </script>
-     <script>
-        $(document).ready(function(){
-            // $('#sidebar-menu li').remoeClass('active');
-            // $('#sidebar-menu li ul li').remoeClass('active collapse');
-
             $('#ourwater').addClass('active');
-            // $('#homepagecollapse').addClass('collapse show');
-            // $('.society').addClass('active');
-
         });
     </script>
 @endsection

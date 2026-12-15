@@ -19,7 +19,136 @@
         </div>
 
     </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-round">
+                <div class="card-header">
+                    <div class="card-head-row">
+                        <div class="card-title">{{__('Main Water Photo')}}</div>
+                        <div class="card-tools">
+                        <a class="btn btn-label-info btn-round btn-sm hover-btn" id="update-btn" data-content="Post new water"
+                            href="{{ route('our-water-main-photo.post') }}">
+                            <span class="btn-label">
+                                <i class="fas fa-plus-circle"></i>
+                            </span>
+                            New post
+                        </a>
+                        </div>
+                    </div>
+                </div>
+               
 
+                <div class="card-body">
+                    <div class="chart-container" style="min-height: auto">
+                        <table class="ui celled table">
+                            <thead>
+                                <tr>
+                                    <th class="w-10">No.</th>
+                                    <th>Thumbnail</th>
+                                    <th>Title</th>
+                                    <th>Created at</th>
+                                    <th class="w-10"></th>
+                                </tr>
+                            </thead>
+                            @php
+                                $i = 1;
+                            @endphp
+                            <tbody>
+                                @foreach ($mainWaters as $mainWater)
+                                    <tr>
+                                        <td>
+                                            {{ $i++ }}
+                                        </td>
+                                        <td style="width: 100px">
+                                            <img src="{{ asset('storage/'.$mainWater->img) }}" width="100px" alt="">
+                                        </td>
+                                        <td>
+                                            {{$mainWater->title_en}}
+                                        </td>
+                                        
+                                        <td class="w-100px"><small>{{ $mainWater->created_at }}</small></td>
+                                        <td class="right aligned top w-10">
+                                            <div class="circular ui icon button ui icon top left right bottom pointing dropdown">
+                                                <i class="cog icon" id="menu{{ $mainWater->id }}"></i>
+                                                <div class="menu" id="menu{{ $mainWater->id }}">
+                                                    <div class="header">Actions</div>
+                                                    <div class="item" type="button" data-bs-toggle="modal" data-bs-target="#detailModel{{$mainWater->id}}">Detail</div>
+                                                    @if (@Auth::user()->role == 'superadmin')
+
+                                                    <div class="    item text-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModel{{$mainWater->id}}">Delete</div>
+                                                    
+                                                    @endif
+                                                    <a href="{{ route('our-water-main-photo.edit', ['id'=>$mainWater->id]) }}" class="text-black item">Edit/Update</a>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>   
+
+                                     {{-- Detail modal  --}}
+                                     <div class="modal fade modal-md" id="detailModel{{$mainWater->id}}"  tabindex="-1" aria-labelledby="detailModel{{$mainWater->id}}Label" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h1 class="modal-title fs-5 me-3" id="detailModel{{$mainWater->id}}Label">{{__('Post detail')}} 
+                                                </div>
+                                                <div class="modal-body">
+                                                    <img src="{{ asset($mainWater->img) }}" alt="Thumbnail" class="mx-auto d-block" style="width:60%">
+                                                    <div class="ui horizontal divider text-primary">
+                                                        Khmer
+                                                    </div>
+                                                    <p class="fw-bold fs-5">{{$mainWater->title_kh}}</p>
+                                                    <p>{{$mainWater->des_kh}}</p>
+
+                                                    <div class="ui horizontal divider text-primary">
+                                                        English
+                                                    </div>
+                                                    <p class="fw-bold fs-5">{{$mainWater->title_en}}</p>
+                                                    <p>{{$mainWater->des_en}}</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    @if (@Auth::user()->role == 'superadmin')
+
+                                    {{-- Delete modal  --}}
+                                    <div class="modal fade modal-sm" id="deleteModel{{$mainWater->id}}"  tabindex="-1" aria-labelledby="deleteModel{{$mainWater->id}}Label" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="deleteModel{{$mainWater->id}}Label">Delete verify</h1>
+                                            </div>
+                                            <form action="{{ route('our-water-main-photo.delete', ['id'=> $mainWater->id]) }}" method="POST">
+                                                <div class="modal-body text-center">
+                                                        @csrf
+                                                        <label for="" class="fw-bold text-danger text-center w-100">Do you want to delete <span class="fs-4 text-primary d-block text-center mt-2">{{ ucfirst($mainWater->title_kh) }}</span></label>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-danger btn-sm">Yes delete</button>
+                                                </div>
+                                            </form>
+                                            
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @endif
+                                @endforeach
+
+                            </tbody>
+                        </table>
+                          
+                    </div>
+                    <div id="myChartLegend"></div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="row">
         <div class="col-md-12">
             <div class="card card-round">
@@ -70,15 +199,15 @@
                                         </td>
                                         <td style="width: 100px">
                                             @if($social->bottle == '250ml')
-                                                <img src="{{ asset('hitech-bottle/waters/250ml.png') }}" width="50px" alt="">
+                                                <img src="{{ asset('storage/' . $social->img) }}" width="50px" alt="">
                                             @elseif ($social->bottle == '350ml')
-                                                <img src="{{ asset('hitech-bottle/waters/350ml.png') }}" width="50px" alt="">
+                                                <img src="{{ asset('storage/' . $social->img) }}" width="50px" alt="">
                                             @elseif ($social->bottle == '600ml')
-                                                <img src="{{ asset('hitech-bottle/waters/600ml.png') }}" width="50px" alt="">
+                                                <img src="{{ asset('storage/' . $social->img) }}" width="50px" alt="">
                                             @elseif ($social->bottle == '1500ml')
-                                                <img src="{{ asset('hitech-bottle/waters/1500ml.png') }}" width="50px" alt="">
+                                                <img src="{{ asset('storage/' . $social->img) }}" width="50px" alt="">
                                             @else
-                                                <img src="{{ asset('hitech-bottle/waters/20l.png') }}" width="50px" alt="">
+                                                <img src="{{ asset('storage/' . $social->img) }}" width="50px" alt="">
                                             @endif
 
 {{--                                             
@@ -338,6 +467,15 @@
                                 <div class="ui form">
                                     <div class="field">
                                         @csrf
+                                        <div class="ui placeholder segment">
+                                            <div class="ui icon header">
+                                            <i class="image outline icon" id="icon"></i>
+                                            <img src="" id="pre_img" alt="pre_img" class="d-none mx-auto" style="width: 40%">
+                                                Upload image for thumbnail.
+                                            </div>
+                                            <label for="img" class="ui primary button text-white">Browse to image</label>
+                                        </div>
+                                        <input type="file" id="img" name="img" class="w-50 d-none" accept=".png">
 
                                         <label for="bottle" class="fw-bold mt-2">Water bottle <span class="text-danger">*</span></label>
                                         <select class="ui search dropdown" id="bottle" name="bottle">
@@ -425,28 +563,21 @@
             // var selectUpdateValue = $('.item.active.selected').val();
             console.log($('.item.active.selected').val());
 
-
-            $('#company_logo').on('change', function(event) {
+            $('#img').on('change', function(event) {
                 const file = event.target.files[0];
                 if (file) {
                     const reader = new FileReader();
                     reader.onload = function(e) {
+                        $('#pre_img').removeClass('d-none');
+                        $('#pre_img').addClass('d-block');
+                        $('#icon').addClass('d-none');
                         $('#pre_img').attr('src', e.target.result).show();
                     };
                     reader.readAsDataURL(file);
                 }
             });
-        });
-    </script>
-    <script>
-        $(document).ready(function(){
-            // $('#sidebar-menu li').remoeClass('active');
-            // $('#sidebar-menu li ul li').remoeClass('active collapse');
 
             $('#ourwater').addClass('active');
-            // $('#homepagecollapse').addClass('collapse show');
-            // $('.society').addClass('active');
-
         });
     </script>
 @endsection

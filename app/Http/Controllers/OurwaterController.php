@@ -2,53 +2,74 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MainWaterPhoto;
 use App\Models\Our_water;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class OurwaterController extends Controller
 {
     public function index(){
         $data['waters'] = Our_water::all();
+        $data['mainWaters'] = MainWaterPhoto::orderBy('id', 'desc')->get();
         return view('admin.our-waters.our-water', $data);
     }
 
-    public function save(Request $r){
-        // dd($r->input());
-        $validator = Validator::make($r->all(),[
-            'bottle' => 'required|string',
-            'title_kh'  => 'required|string|max:255', // Adjusted max length
-            'description_kh' => 'required|string|max:600', // Adjusted max length
-            'title'  => 'required|string|max:255', // Adjusted max length
-            'description' => 'required|string|max:600', // Adjusted max length
+    
+    public function save(Request $r)
+    {
+        $validator = Validator::make($r->all(), [
+            'img'            => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'bottle'         => 'required|string',
+            'title_kh'       => 'required|string|max:255',
+            'description_kh' => 'required|string|max:600',
+            'title'          => 'required|string|max:255',
+            'description'    => 'required|string|max:600',
         ]);
 
-
-        if($validator->fails()){
-            return redirect()->back()->with('error', 'All fields are required')->withInput();
-        }else{
-            // dd('done');
-            $data['bottle'] = $r->bottle;
-            $data['title_kh'] = $r->title_kh;
-            $data['description_kh'] = $r->description_kh;
-            $data['title'] = $r->title;
-            $data['description'] = $r->description;
-            if(! empty($r->active_status)){
-                $data['active_status'] = 1;
-            }else{
-                $data['active_status'] = 0;
-            }
-            $check = Our_water::where('bottle', $data['bottle'])->exists();
-            if($check == true){
-                return redirect()->back()->with('error', 'Water '. $data['bottle']. ' has added already.')->withInput();
-            }else{
-                $create = Our_water::create($data);
-
-                if($create == true) return redirect()->back()->with('success', 'Our water has added successfully.');
-                else return redirect()->back()->with('error', 'Failed to added our water');
-            }
-
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
         }
+
+        // Check duplicate bottle
+        $check = Our_water::where('bottle', $r->bottle)->exists();
+
+        if ($check) {
+            return redirect()->back()
+                ->with('error', 'Water ' . $r->bottle . ' has added already.')
+                ->withInput();
+        }
+
+        // Prepare data
+        $data = [
+            'bottle'         => $r->bottle,
+            'title_kh'       => $r->title_kh,
+            'description_kh' => $r->description_kh,
+            'title'          => $r->title,
+            'description'    => $r->description,
+            'active_status'  => $r->has('active_status') ? 1 : 0,
+        ];
+
+        // Upload image
+        if ($r->hasFile('img')) {
+            $uploadPath = 'uploads/our-waters';
+
+            $data['img'] = $r->file('img')->store($uploadPath, 'public');
+        }
+
+        // Save to database
+        $create = Our_water::create($data);
+
+        if ($create) {
+            return redirect()->back()
+                ->with('success', 'Our water has added successfully.');
+        }
+
+        return redirect()->back()
+            ->with('error', 'Failed to add our water.');
     }
 
 
@@ -88,42 +109,73 @@ class OurwaterController extends Controller
         return view('admin.our-waters.edit-water', $data);
     }
 
-    public function doEdit(Request $r, $id){
-        $validator = Validator::make($r->all(),[
-            'bottle' => 'required|string',
-            'title_kh'  => 'required|string|max:255', // Adjusted max length
-            'description_kh' => 'required|string|max:600', // Adjusted max length
-            'title'  => 'required|string|max:255', // Adjusted max length
-            'description' => 'required|string|max:600', // Adjusted max length
+    
+    public function doEdit(Request $r, $id)
+    {
+        $validator = Validator::make($r->all(), [
+            'img'            => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'bottle'         => 'required|string',
+            'title_kh'       => 'required|string|max:255',
+            'description_kh' => 'required|string|max:600',
+            'title'          => 'required|string|max:255',
+            'description'    => 'required|string|max:600',
         ]);
 
-
-
-        if($validator->fails()){
-            return redirect()->back()->with('error', 'All fields are required')->withInput();
-        }else{
-            $data['bottle'] = $r->bottle;
-            $data['title_kh'] = $r->title_kh;
-            $data['description_kh'] = $r->description_kh;
-            $data['title'] = $r->title;
-            $data['description'] = $r->description;
-            if(! empty($r->active_status)){
-                $data['active_status'] = 1;
-            }else{
-                $data['active_status'] = 0;
-            }
-
-            $check = Our_water::where('bottle', $data['bottle'])->where('id', '!=', $id)->exists();
-            if($check == true){
-                return redirect()->back()->with('error', 'Water '. $data['bottle']. ' has added already.')->withInput();
-            }else{
-                $run = Our_water::findOrFail($id);
-                $create = $run->update($data);
-
-                if($create == true) return redirect()->route('our-water')->with('success', 'Our water has edited successfully.');
-                else return redirect()->route('our-water')->with('error', 'Failed to edited our water');
-            }
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
         }
 
+        $run = Our_water::findOrFail($id);
+
+        // Check duplicate bottle, excluding current record
+        $check = Our_water::where('bottle', $r->bottle)
+            ->where('id', '!=', $id)
+            ->exists();
+
+        if ($check) {
+            return redirect()->back()
+                ->with('error', 'Water ' . $r->bottle . ' has added already.')
+                ->withInput();
+        }
+
+        // Prepare data
+        $data = [
+            'bottle'         => $r->bottle,
+            'title_kh'       => $r->title_kh,
+            'description_kh' => $r->description_kh,
+            'title'          => $r->title,
+            'description'    => $r->description,
+            'active_status'  => $r->has('active_status') ? 1 : 0,
+        ];
+
+        // Update image only if a new image is uploaded
+        if ($r->hasFile('img')) {
+
+            $uploadPath = 'uploads/our-waters';
+
+            // Store new image (creates folder automatically)
+            $newImage = $r->file('img')->store($uploadPath, 'public');
+
+            // Delete old image if it exists
+            if ($run->img && Storage::disk('public')->exists($run->img)) {
+                Storage::disk('public')->delete($run->img);
+            }
+
+            $data['img'] = $newImage;
+        }
+
+        // Update database
+        $update = $run->update($data);
+
+        if ($update) {
+            return redirect()->route('our-water')
+                ->with('success', 'Our water has edited successfully.');
+        }
+
+        return redirect()->route('our-water')
+            ->with('error', 'Failed to edit our water.');
     }
+
 }

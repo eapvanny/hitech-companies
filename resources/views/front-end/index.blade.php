@@ -11,6 +11,11 @@
 @section('styles')
     <link rel="preload" href="{{ asset('front-end/css/index.css') }}" as="style">
     <link rel="stylesheet" href="{{ asset('front-end/css/index.css') }}">
+    <style>
+        .hero {
+            background: url("{{ asset('storage/' . $slides->img) }}") center/cover no-repeat;
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -66,18 +71,18 @@
                     @foreach ($waters as $w)
                         <div class="water-item">
                             @if ($w->bottle == '250ml')
-                                <img src="{{ asset('hitech-bottle/new-image/250ml.png') }}" loading="lazy" alt="HI-TECH Water Bottle">
+                                <img src="{{ asset('storage/' . $w->img) }}" loading="lazy" alt="HI-TECH Water Bottle">
                             @elseif ($w->bottle == '350ml')
-                                <img src="{{ asset('hitech-bottle/new-image/bottle-350ml.png')}}" loading="lazy" 
+                                <img src="{{ asset('storage/' . $w->img) }}" loading="lazy" 
                                     alt="HI-TECH Water Bottle">
                             @elseif ($w->bottle == '600ml')
-                                <img src="{{ asset('hitech-bottle/new-image/bottle-600ml.png')}}" loading="lazy" 
+                                <img src="{{ asset('storage/' . $w->img) }}" loading="lazy" 
                                     alt="HI-TECH Water Bottle">
                             @elseif ($w->bottle == '1500ml')
-                                <img src="{{ asset('hitech-bottle/new-image/bottle-1500ml.png')}}" loading="lazy" 
+                                <img src="{{ asset('storage/' . $w->img) }}" loading="lazy" 
                                     alt="HI-TECH Water Bottle">
                             @else
-                                <img src="{{ asset('hitech-bottle/new-image/20l-old.png') }}" loading="lazy" alt="HI-TECH Water Bottle">
+                                <img src="{{ asset('storage/' . $w->img) }}" loading="lazy" alt="HI-TECH Water Bottle">
                             @endif
                             <h3>
                                 {{ $w->bottle }}

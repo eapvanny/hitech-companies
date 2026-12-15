@@ -26,7 +26,7 @@ class AboutController extends Controller
         // });
 
         $data['ourcompany'] = Ourcompany::where('active_status', 1)
-            ->select('description_en', 'description_kh')
+            ->select('description_en', 'description_kh', 'img')
             ->first();
 
         $data['messages'] = em_message::where('active_status', 1)

@@ -55,7 +55,7 @@
                                 
                     {{-- <br> --}}
                     {{-- <div class="card-body"> --}}
-                        <div class="chart-container mt-3" id="bg-header" style="min-height: 450px; background-image: url({{ asset('backends/assets/img/about/about-image-header.jpg') }})">
+                        <div class="chart-container mt-3" id="bg-header" style="min-height: 450px; background-image: url({{ asset('storage/' . $about->img) }})">
                             <div class="bg-text col-sm-12 col-md-11 col-lg-11 col-xl-11">
                                 <div class="overflow">
                                     {!! $about->description_kh !!}

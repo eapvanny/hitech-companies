@@ -70,7 +70,7 @@
                                             {{ $i++ }}
                                         </td>
                                         <td>
-                                            <img src="{{ asset($social->img) }}" width="70px" alt="">
+                                            <img src="{{ asset('storage/' . $social->img) }}" width="70px" alt="">
                                         </td>
                                         <td>
                                             {{ $social->title_kh }}
@@ -203,7 +203,7 @@
                                         Upload image for thumbnail.
                                     </div>
                                     <label for="img" class="ui primary button text-white">Browse to image</label>
-                                    <small class="text-center ui text-danger mt-1">Image support for PNG only.</small>
+                                    {{-- <small class="text-center ui text-danger mt-1">Image support for PNG only.</small> --}}
                                 </div>
                                 <input type="file" id="img" name="img" class="w-50 d-none" accept=".png">
                                 @csrf

@@ -38,6 +38,7 @@ use App\Http\Controllers\FronEnd\EventsController as FronEndEventsController;
 use App\Http\Controllers\FronEnd\AboutController as FronEndAboutController;
 use App\Http\Controllers\FronEnd\WaterController as FronEndWaterController;
 use App\Http\Controllers\MainPhotoEventController;
+use App\Http\Controllers\MainPhotoWaterController;
 use App\Http\Controllers\ThemesettingController;
 use App\Models\Event;
 use App\Models\MainEventPhoto;
@@ -146,7 +147,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/about/about-us/accreditation/{id}/edit', [AccrediationController::class, 'edit'])->name('accreditation.edit');
         Route::post('/about/about-us/accreditation/{id}/doEdit', [AccrediationController::class, 'doEdit'])->name('accreditation.doEdit');
         
+        Route::get('/our-water-main-photo/post',[MainPhotoWaterController::class, 'post'])->name('our-water-main-photo.post');
+        Route::post('/our-water-main-photo/add',[MainPhotoWaterController::class, 'add'])->name('our-water-main-photo.add');
 
+        Route::post('/our-water-main-photo/post/{id}/delete', [MainPhotoWaterController::class, 'delete'])->name('our-water-main-photo.delete');
+        Route::get('/our-water-main-photo/post/{id}/edit', [MainPhotoWaterController::class, 'edit'])->name('our-water-main-photo.edit');
+        Route::post('/our-water-main-photo/post/{id}/edit/save', [MainPhotoWaterController::class, 'doEdit'])->name('our-water-main-photo.doEdit');
 
         Route::get('/our-water', [OurwaterController::class, 'index'])->name('our-water');
         Route::post('/our-water/save', [OurwaterController::class,'save'])->name('water.save');

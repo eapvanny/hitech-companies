@@ -13,6 +13,11 @@
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('front-end/css/about.css') }}">
+    <style>
+        .about-section {
+           background-image: url("{{ asset('storage/' . $ourcompany->img) }}");
+        }
+    </style>
 @endsection
 
 @section('content')
